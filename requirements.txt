@@ -1,0 +1,157 @@
+
+# Microservices-based Online Banking System
+
+## 1. Objective
+The goal is to design and implement a microservices-based online banking system using Spring Boot and Spring Cloud. 
+The system will allow users to create accounts, perform transactions, and receive notifications. 
+Each feature will be handled by independent microservices that communicate through REST APIs.
+
+---
+
+## 2. Microservices Overview
+
+### 2.1 User Service
+- **Responsibilities:**
+  - User registration and authentication (JWT/OAuth2).
+  - Manage user profiles (update details, fetch details).
+- **Database:** UserDB (PostgreSQL/MySQL).
+- **Endpoints:**
+  - POST /users/register → Register a new user.
+  - POST /users/login → Authenticate a user and return JWT token.
+  - GET /users/{id} → Fetch user profile.
+
+---
+
+### 2.2 Account Service
+- **Responsibilities:**
+  - Create and manage bank accounts (Savings, Current).
+  - Maintain account balances.
+  - Associate accounts with users.
+- **Database:** AccountDB.
+- **Endpoints:**
+  - POST /accounts → Create new account for a user.
+  - GET /accounts/{userId} → Get all accounts linked to a user.
+  - PUT /accounts/{accountId}/deposit → Deposit money.
+  - PUT /accounts/{accountId}/withdraw → Withdraw money.
+
+---
+
+### 2.3 Transaction Service
+- **Responsibilities:**
+  - Handle fund transfers between accounts.
+  - Maintain transaction history.
+  - Ensure consistency of debits and credits.
+- **Database:** TransactionDB.
+- **Endpoints:**
+  - POST /transactions/transfer → Transfer funds between accounts.
+  - GET /transactions/{accountId} → View transaction history for an account.
+
+---
+
+### 2.4 Notification Service
+- **Responsibilities:**
+  - Send notifications for transactions, low balances, account updates.
+  - Support email/SMS/Push channels.
+- **Database:** NotificationDB.
+- **Endpoints:**
+  - POST /notifications/send → Send notification to user.
+- **Integration:**
+  - Transaction Service will trigger Notification Service after a transaction.
+
+---
+
+## 3. Spring Cloud Components
+
+1. **Eureka Server (Service Discovery):**
+   - Each microservice registers itself with Eureka.
+   - Clients and services communicate via Eureka instead of hardcoded URLs.
+
+2. **Spring Cloud Config Server:**
+   - Centralized configuration management.
+   - Store configs in a GitHub repo or local files.
+
+3. **API Gateway (Spring Cloud Gateway):**
+   - Single entry point for all client requests.
+   - Handles routing, security, and logging.
+
+4. **Spring Cloud Sleuth + Zipkin:**
+   - Sleuth adds trace IDs to logs for request tracking.
+   - Zipkin collects and visualizes distributed traces.
+
+---
+
+## 4. Security
+- Implement authentication and authorization using Spring Security with JWT.
+- Roles:
+  - **USER:** Can access own accounts, perform transactions, view notifications.
+  - **ADMIN:** Can manage users, accounts, and view system-wide data.
+
+---
+
+## 5. Databases
+- **UserDB:** Users, roles, authentication data.
+- **AccountDB:** Accounts, balances, account details.
+- **TransactionDB:** Transaction history, transfer logs.
+- **NotificationDB:** Notification logs, status of deliveries.
+
+---
+
+## 6. Example User Stories
+
+### User Service
+- As a new user, I can register an account so I can log into the system.
+- As a registered user, I can log in and receive a JWT token to access other services securely.
+- As a user, I can view and update my profile details.
+
+### Account Service
+- As a user, I can create multiple bank accounts (savings/current).
+- As a user, I can check my account balances.
+- As a user, I can deposit or withdraw money from my account.
+
+### Transaction Service
+- As a user, I can transfer money from one account to another.
+- As a user, I can view my transaction history for each account.
+- As the system, I ensure transactions are atomic (either succeed or fail).
+
+### Notification Service
+- As a user, I receive an email/SMS after every successful transaction.
+- As a user, I receive an alert if my account balance falls below a threshold.
+- As an admin, I can view all notifications sent by the system.
+
+---
+
+## 7. Tech Stack
+- **Backend:** Spring Boot (for each microservice).
+- **Databases:** PostgreSQL/MySQL (one per service).
+- **Service Discovery:** Eureka.
+- **Gateway:** Spring Cloud Gateway.
+- **Config Management:** Spring Cloud Config Server.
+- **Tracing:** Sleuth + Zipkin.
+- **Messaging (Optional):** Kafka/RabbitMQ for async notifications.
+- **Deployment:** Render, Railway, Fly.io, or Docker locally.
+
+---
+
+## 8. Deployment (Free Options)
+- Microservices: Render (free tier), Railway, Koyeb, Fly.io.
+- Databases: Neon.tech (Postgres), PlanetScale (MySQL), MongoDB Atlas (NoSQL).
+- Config + Eureka + Gateway: Render free services.
+- Monitoring: Zipkin (deployed locally or on Render free tier).
+
+---
+
+## 9. Example Flow
+1. User registers → User Service → saves details in UserDB.
+2. User creates a new account → Account Service → saves in AccountDB.
+3. User initiates transfer → Transaction Service → updates both accounts in AccountDB.
+4. Transaction Service triggers Notification Service → sends email/SMS and logs in NotificationDB.
+5. Sleuth + Zipkin trace the entire flow for debugging.
+
+---
+
+## 10. Possible Extensions
+- Fraud Detection Service (AI/ML-based).
+- Currency Exchange Service (fetches live rates).
+- GraphQL API instead of REST.
+- CI/CD with GitHub Actions and Docker.
+- Deploy on AWS/GCP for scalability.
